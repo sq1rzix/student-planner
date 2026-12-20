@@ -1,0 +1,36 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Student Planner</title>
+<meta name="description" content="Планировщик учебных задач с поиском, приоритетами и фильтрами по статусу.">
+<style>
+*{box-sizing:border-box}body{background:#edf3f7;color:#152e47;font:18px Arial;margin:40px auto;width:90%;max-width:980px}
+header,form,nav,article{display:flex;align-items:center;gap:12px}header{justify-content:space-between}h1{font-size:36px;margin:0 0 24px}b{color:#006e66}
+main{background:white;border-radius:20px;padding:26px}input,select,button{padding:13px;border:1px solid #cad6de;border-radius:9px;font:inherit;color:inherit;background:white}
+input{flex:1;min-width:0}button{cursor:pointer}form button,button.on{color:white;background:#066c66}nav{margin:26px 0 20px}
+article{border-top:1px solid #dfe7ef;padding:14px 0}article input{flex:none;width:21px;height:21px;accent-color:#066c66}span{flex:1;overflow-wrap:anywhere}small{background:#e8f1ff;padding:7px 12px;border-radius:20px}footer{margin-top:16px;color:#516373;font-size:15px}output{color:#ac311d}
+</style>
+<header><h1>Student <b>Planner</b></h1><b id="count"></b></header>
+<main><form><input id="task" placeholder="Новая задача" required maxlength="80"><select id="priority"><option>Обычный</option><option>Высокий</option></select><button>Добавить</button></form>
+<output></output><nav><button data-mode="all" class="on">Все</button><button data-mode="open">В работе</button><button data-mode="done">Выполнены</button><input id="search" placeholder="Поиск задач"></nav><section></section></main>
+<footer>Учебный проект · Данные сохраняются до перезагрузки страницы</footer>
+<script src="model.js"></script><script>
+const $=s=>document.querySelector(s)
+let tasks=[{name:'Сдать отчёт',priority:'Высокий',done:false},{name:'Подготовить диаграмму',priority:'Обычный',done:false},{name:'Изучить методичку',priority:'Обычный',done:true}], mode='all'
+function render(){
+ $('#count').textContent='В работе · '+tasks.filter(t=>!t.done).length
+ const list=$('section'); list.replaceChildren()
+ for(const t of visible(tasks,$('#search').value,mode)){
+ const row=document.createElement('article')
+ row.innerHTML='<input type="checkbox" aria-label="Готово"><span></span><small></small><button>Удалить</button>'
+ const [check,title,priority,remove]=row.children
+ title.textContent=t.name;priority.textContent=t.priority;check.checked=t.done
+ if(t.done)title.style.textDecoration='line-through'
+ check.onchange=()=>{t.done=check.checked;render()}
+ remove.onclick=()=>{tasks.splice(tasks.indexOf(t),1);render()}
+ list.append(row)
+ }
+ if(!list.children.length)list.textContent='Задачи не найдены'
+}
+$('form').onsubmit=e=>{e.preventDefault();const ok=addTask(tasks,$('#task').value,$('#priority').value);$('output').textContent=ok?'':'Введите название задачи';if(ok)e.target.reset();render()}
+$('#search').oninput=render
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{$('.on').className='';b.className='on';mode=b.dataset.mode;render()})
+render()
+</script></html>
